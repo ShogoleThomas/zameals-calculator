@@ -1,0 +1,1686 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ZaMeals Pricing Calculator</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            color: black;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 25px auto;
+            padding: 0 20px;
+            background: white;
+            line-height: 1.5;
+        }
+
+        fieldset {
+            border: 1px solid black;
+            padding: 20px;
+            margin-bottom: 20px;
+            min-width: 0;
+        }
+
+        legend {
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fit, minmax(240px, 1fr)
+            );
+            gap: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+        }
+
+        input {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border: 1px solid black;
+            background: white;
+            font-size: 16px;
+        }
+
+        small {
+            display: block;
+            font-weight: normal;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        button {
+            border: 1px solid black;
+            background: white;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 10px;
+            border-bottom: 1px solid black;
+            text-align: right;
+        }
+
+        th:first-child,
+        td:first-child {
+            text-align: left;
+        }
+
+        .result {
+            font-size: 28px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .total {
+            font-weight: bold;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .table-container table {
+            white-space: nowrap;
+        }
+
+        h2 {
+            font-size: 20px;
+        }
+
+        h3 {
+            font-size: 16px;
+        }
+
+        p {
+            margin: 8px 0;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>ZaMeals Pricing Calculator</h1>
+
+    <p>
+        Determine the minimum total amount a customer must
+        pay for ZaMeals to cover restaurant and driver
+        payouts and earn a contribution on an order.
+    </p>
+
+    <p>
+        Total cart amount = Food + Delivery fee + Service fee.
+    </p>
+
+    <form id="calculator">
+
+        <!-- ====================================== -->
+        <!-- SECTION 1: SIMULATE A CUSTOMER ORDER   -->
+        <!-- ====================================== -->
+
+        <fieldset>
+
+            <legend>1. Simulate a customer order</legend>
+
+            <p>
+                Enter the details of an order you want to test.
+                
+            </p>
+
+            <div class="grid">
+
+                <label>
+
+                    Total amount the customer pays (R)
+
+                    <input
+                        id="cartAmount"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value="120"
+                        required
+                    >
+
+                    <small>
+                        The entire customer cart, including
+                        food, delivery and service fees.
+                    </small>
+
+                </label>
+
+                <label>
+
+                    Distance from restaurant to customer (km)
+
+                    <input
+                        id="deliveryDistance"
+                        type="number"
+                        min="0"
+                        max="15"
+                        step="0.01"
+                        value="6"
+                        required
+                    >
+
+                    <small>
+                        How far the driver travels from
+                        the restaurant to deliver the food
+                        to the customer.
+                    </small>
+
+                </label>
+
+                <label>
+
+                    Distance from driver to restaurant (km)
+
+                    <input
+                        id="collectionDistance"
+                        type="number"
+                        min="0"
+                        max="15"
+                        step="0.01"
+                        value="3"
+                        required
+                    >
+
+                    <small>
+                        How far the driver travels to collect
+                        the food. Additional driver compensation
+                        only applies beyond 3 km.
+                    </small>
+
+                </label>
+
+            </div>
+
+        </fieldset>
+
+
+        <!-- ====================================== -->
+        <!-- SECTION 2: ADJUSTABLE CUSTOMER PRICING -->
+        <!-- ====================================== -->
+
+        <fieldset>
+
+            <legend>
+                2. Change what we charge customers
+            </legend>
+
+            <p>
+                Change these values to experiment with
+                different customer pricing models.
+            </p>
+
+            <div class="grid">
+
+                <label>
+
+                    Customer delivery fee for the first 3 km (R)
+
+                    <input
+                        id="customerBaseDeliveryFee"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value="20"
+                        required
+                    >
+
+                    <small>
+                        The minimum delivery fee charged to
+                        the customer, even if the delivery
+                        distance is less than 3 km.
+                    </small>
+
+                </label>
+
+                <label>
+
+                    Customer delivery fee per extra kilometre (R)
+
+                    <input
+                        id="customerExtraDeliveryFee"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value="3"
+                        required
+                    >
+
+                    <small>
+                        How much extra the customer pays
+                        for every kilometre beyond the
+                        first 3 km.
+                    </small>
+
+                </label>
+
+                <label>
+
+                    Service fee charged to customer (%)
+
+                    <input
+                        id="serviceFeePercentage"
+                        type="number"
+                        min="0"
+                        step="0.1"
+                        value="5"
+                        required
+                    >
+
+                    <small>
+                        Additional revenue charged as a
+                        percentage of the customer's food
+                        subtotal, excluding delivery.
+                    </small>
+
+                </label>
+
+                <label>
+
+                    How much should ZaMeals earn per order? (R)
+
+                    <input
+                        id="desiredContribution"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value="5"
+                        required
+                    >
+
+                    <small>
+                        The amount ZaMeals should retain
+                        after paying the restaurant and
+                        driver. Enter 0 for break-even.
+                        This is a target, not a customer fee.
+                    </small>
+
+                </label>
+
+            </div>
+
+        </fieldset>
+
+
+        <!-- ====================================== -->
+        <!-- SECTION 3: FIXED BUSINESS RULES        -->
+        <!-- ====================================== -->
+
+        <fieldset>
+
+            <legend>3. Fixed business rules</legend>
+
+            <p>
+                These values remain unchanged while
+                experimenting with customer pricing.
+            </p>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Business rule</th>
+                            <th>Fixed value</th>
+                            <th>Explanation</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>Food price markup</td>
+                            <td>25%</td>
+                            <td>
+                                Added to the restaurant's
+                                original food price.
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Base delivery distance</td>
+                            <td>3 km</td>
+                            <td>
+                                Distance covered by the
+                                minimum delivery fee and
+                                minimum driver pay.
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Minimum driver pay</td>
+                            <td>R28.00</td>
+                            <td>
+                                Driver's base earnings
+                                for a delivery.
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Extra driver delivery pay</td>
+                            <td>R5/km</td>
+                            <td>
+                                Paid for every delivery
+                                kilometre beyond 3 km.
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Base food collection distance</td>
+                            <td>3 km</td>
+                            <td>
+                                Collection distance covered
+                                without additional pay.
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Extra driver collection pay</td>
+                            <td>R2/km</td>
+                            <td>
+                                Paid for every collection
+                                kilometre beyond 3 km.
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <p>
+                Example: A restaurant meal costing R100
+                is sold to the customer for R125.
+                The restaurant receives R100 and ZaMeals
+                retains R25 from the food subtotal.
+            </p>
+
+        </fieldset>
+
+        <button type="reset">
+            Reset all inputs
+        </button>
+
+    </form>
+
+    <p id="inputError" role="alert" hidden></p>
+
+
+    <!-- ========================================== -->
+    <!-- SECTION 4: ORDER PROFITABILITY RESULTS     -->
+    <!-- ========================================== -->
+
+    <section id="results">
+
+        <h2>4. Order profitability results</h2>
+
+        <div class="grid">
+
+            <fieldset>
+
+                <legend>Minimum total cart to break even</legend>
+
+                <div class="result" id="breakEvenCart"></div>
+
+                <small>
+                    The minimum total amount the customer
+                    must pay so that ZaMeals does not lose
+                    money on the order.
+                </small>
+
+                <p>
+                    Required food subtotal:
+                    <strong id="breakEvenFood"></strong>
+                </p>
+
+            </fieldset>
+
+            <fieldset>
+
+                <legend>Minimum total cart to meet earnings target</legend>
+
+                <div class="result" id="profitableCart"></div>
+
+                <small>
+                    The minimum total customer payment
+                    required to cover payouts and achieve
+                    your desired ZaMeals earnings.
+                </small>
+
+                <p>
+                    Required food subtotal:
+                    <strong id="profitableFood"></strong>
+                </p>
+
+            </fieldset>
+
+        </div>
+
+        <p id="cartError" hidden></p>
+
+        <div id="orderBreakdown">
+
+            <fieldset>
+
+                <legend>Current customer order breakdown</legend>
+
+                <div class="grid">
+
+                    <div>
+
+                        <h3>What the customer pays</h3>
+
+                        <table>
+                            <tbody id="customerTable"></tbody>
+                        </table>
+
+                    </div>
+
+                    <div>
+
+                        <h3>What ZaMeals pays out</h3>
+
+                        <table>
+                            <tbody id="payoutTable"></tbody>
+                        </table>
+
+                    </div>
+
+                    <div>
+
+                        <h3>What ZaMeals earns</h3>
+
+                        <table>
+                            <tbody id="revenueTable"></tbody>
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </fieldset>
+
+            <fieldset>
+
+                <legend>
+                    Amount ZaMeals retains on this order
+                </legend>
+
+                <div class="result" id="orderContribution"></div>
+
+                <p>
+                    <strong id="profitabilityStatus"></strong>
+                </p>
+
+                <p id="breakEvenDifference"></p>
+
+                <p id="targetDifference"></p>
+
+                <small>
+                    Total customer payment minus restaurant
+                    payout and total driver payout.
+                </small>
+
+            </fieldset>
+
+        </div>
+
+
+        <!-- ====================================== -->
+        <!-- SECTION 5: DISTANCE SIMULATION         -->
+        <!-- ====================================== -->
+
+        <fieldset>
+
+            <legend>
+                5. Minimum total cart by delivery distance
+            </legend>
+
+            <p>
+                This table shows how much a customer must
+                spend at different delivery distances.
+            </p>
+
+            <p>
+                All calculations use your selected customer
+                pricing and driver collection distance.
+            </p>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>Delivery distance</th>
+                            <th>Customer delivery fee</th>
+                            <th>Total driver pay</th>
+                            <th>Break-even food subtotal</th>
+                            <th>Break-even total cart</th>
+                            <th>Target food subtotal</th>
+                            <th id="targetColumn">
+                                Target total cart
+                            </th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="distanceTable"></tbody>
+
+                </table>
+
+            </div>
+
+        </fieldset>
+
+    </section>
+
+
+    <!-- CALCULATION ASSUMPTIONS -->
+
+    <fieldset>
+
+        <legend>Calculation assumptions</legend>
+
+        <ul>
+
+            <li>
+                Food markup remains fixed at 25% of the
+                restaurant's original food price.
+            </li>
+
+            <li>
+                All total cart amounts include food,
+                delivery and service fees.
+            </li>
+
+            <li>
+                Service fees are calculated on the
+                customer-facing food subtotal.
+            </li>
+
+            <li>
+                Additional distance charges apply
+                proportionally beyond 3 km.
+            </li>
+
+            <li>
+                Payment provider fees, payout fees,
+                VAT and overheads are excluded.
+            </li>
+
+            <li>
+                No maximum delivery fee or service fee
+                cap is applied.
+            </li>
+
+            <li>
+                Results represent platform contribution,
+                not final business profit.
+            </li>
+
+            <li>
+                Calculations use unrounded amounts.
+                Displayed values are rounded to cents.
+                Minimum cart requirements are rounded upward.
+            </li>
+
+        </ul>
+
+    </fieldset>
+
+
+    <script>
+
+        "use strict";
+
+
+        
+        // 1. fixed constants
+        
+        const CONSTANTS = Object.freeze({
+
+            foodMarkup: 0.25,
+
+            baseDistance: 3,
+
+            minimumDriverPay: 28,
+
+            extraDriverDeliveryPay: 5,
+
+            extraDriverCollectionPay: 2,
+
+            maximumDistance: 15
+
+        });
+
+        // 2. HELPER FUNCTIONS
+
+        const $ = id => document.getElementById(id);
+
+
+        // Format amounts in South African Rand.
+
+        function money(amount) {
+
+            const sign = amount < -0.0000001 ? "-" : "";
+
+            return sign + "R" + Math.abs(amount).toFixed(2);
+
+        }
+
+
+        // Round minimum requirements upward.
+
+        function roundUp(amount) {
+
+            return Math.ceil(
+                amount * 100 - 0.00000001
+            ) / 100;
+
+        }
+
+
+        // Calculate distance beyond the first 3 km.
+
+        function extraDistance(distance) {
+
+            return Math.max(
+                0,
+                distance - CONSTANTS.baseDistance
+            );
+
+        }
+
+
+        // ==========================================
+        // 3. CALCULATE CUSTOMER DELIVERY FEE
+        // ==========================================
+
+        function calculateCustomerDeliveryFee(
+            deliveryDistance,
+            pricing
+        ) {
+
+            const extraKm = extraDistance(
+                deliveryDistance
+            );
+
+            return pricing.customerBaseDeliveryFee +
+
+                extraKm *
+                pricing.customerExtraDeliveryFee;
+
+        }
+
+
+        // ==========================================
+        // 4. CALCULATE TOTAL DRIVER PAY
+        // ==========================================
+
+        function calculateDriverPay(
+            deliveryDistance,
+            collectionDistance
+        ) {
+
+            const basePay =
+                CONSTANTS.minimumDriverPay;
+
+
+            // Additional delivery compensation.
+
+            const extraDeliveryPay =
+
+                extraDistance(deliveryDistance) *
+
+                CONSTANTS.extraDriverDeliveryPay;
+
+
+            // Additional food collection compensation.
+
+            const extraCollectionPay =
+
+                extraDistance(collectionDistance) *
+
+                CONSTANTS.extraDriverCollectionPay;
+
+
+            const totalPay =
+
+                basePay +
+
+                extraDeliveryPay +
+
+                extraCollectionPay;
+
+
+            return {
+
+                basePay,
+
+                extraDeliveryPay,
+
+                extraCollectionPay,
+
+                totalPay
+
+            };
+
+        }
+
+
+        // ==========================================
+        // 5. CALCULATE RESTAURANT PAYOUT
+        // ==========================================
+
+        function calculateRestaurantPayout(foodSubtotal) {
+
+            // Reverse the 25% food markup.
+            //
+            // Example:
+            // Customer food subtotal = R125
+            // Restaurant payout = R125 / 1.25
+            // Restaurant receives R100.
+
+            return foodSubtotal /
+                (1 + CONSTANTS.foodMarkup);
+
+        }
+
+
+        // ==========================================
+        // 6. CALCULATE ZAMEALS FOOD REVENUE
+        // ==========================================
+
+        function calculateFoodRevenue(foodSubtotal) {
+
+            const restaurantPayout =
+                calculateRestaurantPayout(foodSubtotal);
+
+            return foodSubtotal - restaurantPayout;
+
+        }
+
+
+        // ==========================================
+        // 7. CALCULATE MINIMUM TOTAL CART
+        // ==========================================
+
+        function calculateMinimumCart(
+            deliveryDistance,
+            collectionDistance,
+            pricing,
+            desiredContribution
+        ) {
+
+
+            // Amount charged to customer for delivery.
+
+            const deliveryFee =
+                calculateCustomerDeliveryFee(
+                    deliveryDistance,
+                    pricing
+                );
+
+
+            // Total amount paid to driver.
+
+            const driver =
+                calculateDriverPay(
+                    deliveryDistance,
+                    collectionDistance
+                );
+
+
+            // Determine the amount ZaMeals must recover
+            // from food markup and service fee revenue.
+
+            const requiredRevenue = Math.max(
+
+                0,
+
+                driver.totalPay +
+
+                desiredContribution -
+
+                deliveryFee
+
+            );
+
+
+            // Calculate the actual food margin from
+            // the fixed 25% markup.
+            //
+            // 25% markup produces a 20% margin on the
+            // customer-facing food subtotal.
+
+            const foodMargin =
+
+                CONSTANTS.foodMarkup /
+
+                (1 + CONSTANTS.foodMarkup);
+
+
+            // Combined revenue earned from each Rand
+            // of customer food subtotal.
+
+            const combinedFoodRevenueRate =
+
+                foodMargin +
+
+                pricing.serviceFeeRate;
+
+
+            // Minimum food subtotal required.
+
+            const minimumFoodSubtotal =
+
+                requiredRevenue /
+
+                combinedFoodRevenueRate;
+
+
+            // Service fee on minimum food subtotal.
+
+            const minimumServiceFee =
+
+                minimumFoodSubtotal *
+
+                pricing.serviceFeeRate;
+
+
+            // Entire minimum customer cart.
+
+            const minimumTotalCart =
+
+                minimumFoodSubtotal +
+
+                minimumServiceFee +
+
+                deliveryFee;
+
+
+            return {
+
+                foodSubtotal: roundUp(
+                    minimumFoodSubtotal
+                ),
+
+                serviceFee: minimumServiceFee,
+
+                deliveryFee: deliveryFee,
+
+                driverPay: driver.totalPay,
+
+                totalCart: roundUp(
+                    minimumTotalCart
+                )
+
+            };
+
+        }
+
+
+        // ==========================================
+        // 8. CALCULATE CURRENT CUSTOMER ORDER
+        // ==========================================
+
+        function calculateCurrentOrder(order, pricing) {
+
+
+            // Calculate customer delivery fee.
+
+            const deliveryFee =
+                calculateCustomerDeliveryFee(
+                    order.deliveryDistance,
+                    pricing
+                );
+
+
+            // The cart must at least cover delivery.
+
+            if (order.cartAmount < deliveryFee) {
+
+                return null;
+
+            }
+
+
+            // Work backwards from the total cart.
+            //
+            // Total cart = Food + Service + Delivery
+            //
+            // Food = (Total cart - Delivery) /
+            //        (1 + Service fee rate)
+
+            const foodSubtotal =
+
+                (order.cartAmount - deliveryFee) /
+
+                (1 + pricing.serviceFeeRate);
+
+
+            // Service fee charged to customer.
+
+            const serviceFee =
+
+                foodSubtotal *
+
+                pricing.serviceFeeRate;
+
+
+            // Restaurant payout.
+
+            const restaurantPayout =
+
+                calculateRestaurantPayout(
+                    foodSubtotal
+                );
+
+
+            // ZaMeals food markup revenue.
+
+            const foodRevenue =
+
+                calculateFoodRevenue(
+                    foodSubtotal
+                );
+
+
+            // Driver compensation.
+
+            const driver =
+
+                calculateDriverPay(
+
+                    order.deliveryDistance,
+
+                    order.collectionDistance
+
+                );
+
+
+            // Total platform revenue before driver pay.
+
+            const platformRevenue =
+
+                foodRevenue +
+
+                deliveryFee +
+
+                serviceFee;
+
+
+            // Total restaurant and driver payouts.
+
+            const totalPayouts =
+
+                restaurantPayout +
+
+                driver.totalPay;
+
+
+            // Final platform contribution.
+            //
+            // Total customer payment
+            // minus restaurant payout
+            // minus driver payout.
+
+            const contribution =
+
+                order.cartAmount -
+
+                totalPayouts;
+
+
+            return {
+
+                cartAmount: order.cartAmount,
+
+                foodSubtotal,
+
+                serviceFee,
+
+                deliveryFee,
+
+                restaurantPayout,
+
+                foodRevenue,
+
+                driver,
+
+                platformRevenue,
+
+                totalPayouts,
+
+                contribution
+
+            };
+
+        }
+
+
+        // ==========================================
+        // 9. DISPLAY FINANCIAL TABLES
+        // ==========================================
+
+        function displayTable(tableId, rows) {
+
+            const tbody = $(tableId);
+
+            tbody.replaceChildren();
+
+
+            rows.forEach(row => {
+
+                const tr = document.createElement("tr");
+
+
+                if (row.total) {
+
+                    tr.className = "total";
+
+                }
+
+
+                const labelCell = tr.insertCell();
+
+                labelCell.textContent = row.label;
+
+
+                const valueCell = tr.insertCell();
+
+                valueCell.textContent = money(row.value);
+
+
+                tbody.appendChild(tr);
+
+            });
+
+        }
+
+
+        // ==========================================
+        // 10. DISPLAY CURRENT ORDER BREAKDOWN
+        // ==========================================
+
+        function displayCurrentOrder(
+            result,
+            breakEven,
+            target,
+            desiredContribution
+        ) {
+
+
+            // What the customer pays.
+
+            displayTable("customerTable", [
+
+                {
+                    label: "Food subtotal",
+                    value: result.foodSubtotal
+                },
+
+                {
+                    label: "Delivery fee",
+                    value: result.deliveryFee
+                },
+
+                {
+                    label: "Service fee",
+                    value: result.serviceFee
+                },
+
+                {
+                    label: "Total customer payment",
+                    value: result.cartAmount,
+                    total: true
+                }
+
+            ]);
+
+
+            // What ZaMeals pays out.
+
+            displayTable("payoutTable", [
+
+                {
+                    label: "Restaurant payout",
+                    value: result.restaurantPayout
+                },
+
+                {
+                    label: "Minimum driver pay",
+                    value: result.driver.basePay
+                },
+
+                {
+                    label: "Extra driver delivery pay",
+                    value: result.driver.extraDeliveryPay
+                },
+
+                {
+                    label: "Extra driver collection pay",
+                    value: result.driver.extraCollectionPay
+                },
+
+                {
+                    label: "Total driver pay",
+                    value: result.driver.totalPay,
+                    total: true
+                },
+
+                {
+                    label: "Total payouts",
+                    value: result.totalPayouts,
+                    total: true
+                }
+
+            ]);
+
+
+            // What ZaMeals earns.
+
+            displayTable("revenueTable", [
+
+                {
+                    label: "Food markup revenue",
+                    value: result.foodRevenue
+                },
+
+                {
+                    label: "Delivery fee revenue",
+                    value: result.deliveryFee
+                },
+
+                {
+                    label: "Service fee revenue",
+                    value: result.serviceFee
+                },
+
+                {
+                    label: "Revenue before driver pay",
+                    value: result.platformRevenue,
+                    total: true
+                },
+
+                {
+                    label: "Less driver pay",
+                    value: -result.driver.totalPay
+                },
+
+                {
+                    label: "ZaMeals retains",
+                    value: result.contribution,
+                    total: true
+                }
+
+            ]);
+
+
+            // Display final contribution.
+
+            $("orderContribution").textContent =
+
+                money(result.contribution);
+
+
+            // Determine profitability status.
+
+            if (result.contribution < -0.00000001) {
+
+                $("profitabilityStatus").textContent =
+
+                    "This order makes a loss.";
+
+            } else if (
+                result.contribution + 0.00000001 <
+                desiredContribution
+            ) {
+
+                $("profitabilityStatus").textContent =
+
+                    "This order covers its payouts but " +
+                    "does not meet your earnings target.";
+
+            } else {
+
+                $("profitabilityStatus").textContent =
+
+                    "This order meets your earnings target.";
+
+            }
+
+
+            // Additional cart value needed.
+
+            const additionalForBreakEven = Math.max(
+
+                0,
+
+                breakEven.totalCart - result.cartAmount
+
+            );
+
+
+            const additionalForTarget = Math.max(
+
+                0,
+
+                target.totalCart - result.cartAmount
+
+            );
+
+
+            $("breakEvenDifference").textContent =
+
+                "Additional total cart value needed " +
+                "to break even: " +
+
+                money(additionalForBreakEven);
+
+
+            $("targetDifference").textContent =
+
+                "Additional total cart value needed " +
+                "to meet your earnings target: " +
+
+                money(additionalForTarget);
+
+        }
+
+
+        // ==========================================
+        // 11. GENERATE DISTANCE SIMULATION TABLE
+        // ==========================================
+
+        function displayDistanceTable(order, pricing) {
+
+            const tbody = $("distanceTable");
+
+            tbody.replaceChildren();
+
+
+            $("targetColumn").textContent =
+
+                "Total cart for " +
+
+                money(pricing.desiredContribution) +
+
+                " earnings";
+
+
+            for (
+
+                let distance = CONSTANTS.baseDistance;
+
+                distance <= CONSTANTS.maximumDistance;
+
+                distance++
+
+            ) {
+
+
+                // Minimum cart to break even.
+
+                const breakEven = calculateMinimumCart(
+
+                    distance,
+
+                    order.collectionDistance,
+
+                    pricing,
+
+                    0
+
+                );
+
+
+                // Minimum cart to achieve target earnings.
+
+                const target = calculateMinimumCart(
+
+                    distance,
+
+                    order.collectionDistance,
+
+                    pricing,
+
+                    pricing.desiredContribution
+
+                );
+
+
+                const values = [
+
+                    distance === CONSTANTS.baseDistance
+
+                        ? "0–3 km"
+
+                        : distance + " km",
+
+                    money(breakEven.deliveryFee),
+
+                    money(breakEven.driverPay),
+
+                    money(breakEven.foodSubtotal),
+
+                    money(breakEven.totalCart),
+
+                    money(target.foodSubtotal),
+
+                    money(target.totalCart)
+
+                ];
+
+
+                const tr = document.createElement("tr");
+
+
+                values.forEach((value, index) => {
+
+                    const td = tr.insertCell();
+
+                    td.textContent = value;
+
+
+                    // Emphasise total cart requirements.
+
+                    if (index === 4 || index === 6) {
+
+                        td.className = "total";
+
+                    }
+
+                });
+
+
+                tbody.appendChild(tr);
+
+            }
+
+        }
+
+
+        // ==========================================
+        // 12. VALIDATE INPUTS
+        // ==========================================
+
+        function validateInputs() {
+
+            const inputs =
+
+                $("calculator").querySelectorAll(
+                    'input[type="number"]'
+                );
+
+
+            return Array.from(inputs).every(input =>
+
+                Number.isFinite(input.valueAsNumber) &&
+
+                input.validity.valid
+
+            );
+
+        }
+
+
+        // ==========================================
+        // 13. MAIN CALCULATOR
+        // ==========================================
+
+        function calculate() {
+
+
+            // Validate all user inputs.
+
+            if (!validateInputs()) {
+
+                $("inputError").hidden = false;
+
+                $("results").hidden = true;
+
+                $("inputError").textContent =
+
+                    "Please enter valid non-negative values. " +
+                    "Distances must be between 0 and 15 km.";
+
+                return;
+
+            }
+
+
+            $("inputError").hidden = true;
+
+            $("results").hidden = false;
+
+
+            // Read individual customer order inputs.
+
+            const order = {
+
+                cartAmount:
+
+                    $("cartAmount").valueAsNumber,
+
+                deliveryDistance:
+
+                    $("deliveryDistance").valueAsNumber,
+
+                collectionDistance:
+
+                    $("collectionDistance").valueAsNumber
+
+            };
+
+
+            // Read adjustable platform pricing.
+
+            const pricing = {
+
+                customerBaseDeliveryFee:
+
+                    $("customerBaseDeliveryFee").valueAsNumber,
+
+                customerExtraDeliveryFee:
+
+                    $("customerExtraDeliveryFee").valueAsNumber,
+
+                serviceFeeRate:
+
+                    $("serviceFeePercentage").valueAsNumber / 100,
+
+                desiredContribution:
+
+                    $("desiredContribution").valueAsNumber
+
+            };
+
+
+            // Calculate minimum cart to break even.
+
+            const breakEven = calculateMinimumCart(
+
+                order.deliveryDistance,
+
+                order.collectionDistance,
+
+                pricing,
+
+                0
+
+            );
+
+
+            // Calculate minimum cart to meet earnings target.
+
+            const target = calculateMinimumCart(
+
+                order.deliveryDistance,
+
+                order.collectionDistance,
+
+                pricing,
+
+                pricing.desiredContribution
+
+            );
+
+
+            // Display minimum cart results.
+
+            $("breakEvenCart").textContent =
+
+                money(breakEven.totalCart);
+
+
+            $("breakEvenFood").textContent =
+
+                money(breakEven.foodSubtotal);
+
+
+            $("profitableCart").textContent =
+
+                money(target.totalCart);
+
+
+            $("profitableFood").textContent =
+
+                money(target.foodSubtotal);
+
+
+            // Calculate profitability of current order.
+
+            const currentOrder = calculateCurrentOrder(
+
+                order,
+
+                pricing
+
+            );
+
+
+            // Check whether the cart is valid.
+
+            if (currentOrder === null) {
+
+                $("orderBreakdown").hidden = true;
+
+                $("cartError").hidden = false;
+
+                $("cartError").textContent =
+
+                    "The current total cart amount is lower " +
+                    "than the customer delivery fee. " +
+                    "Minimum cart calculations remain available.";
+
+            } else {
+
+                $("orderBreakdown").hidden = false;
+
+                $("cartError").hidden = true;
+
+
+                displayCurrentOrder(
+
+                    currentOrder,
+
+                    breakEven,
+
+                    target,
+
+                    pricing.desiredContribution
+
+                );
+
+            }
+
+
+            // Update minimum cart requirements
+            // for all delivery distances.
+
+            displayDistanceTable(order, pricing);
+
+        }
+
+
+        // ==========================================
+        // 14. EVENT LISTENERS
+        // ==========================================
+
+        // Recalculate whenever an input changes.
+
+        $("calculator").addEventListener(
+
+            "input",
+
+            calculate
+
+        );
+
+
+        // Prevent form submission and page refresh.
+
+        $("calculator").addEventListener(
+
+            "submit",
+
+            event => event.preventDefault()
+
+        );
+
+
+        // Recalculate after restoring default values.
+
+        $("calculator").addEventListener(
+
+            "reset",
+
+            () => setTimeout(calculate, 0)
+
+        );
+
+
+        // Run calculator when the page loads.
+
+        calculate();
+
+    </script>
+
+</body>
+
+</html>
